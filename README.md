@@ -26,6 +26,8 @@ Get a free client token from Mapillary (mapillary.com, Developers → Register a
 
 - **Play**: 5 rounds, up to 5,000 points each. You get the full 5,000 within 150 m, falling away with distance (about 1,840 at 2,000 km). Guess fast for up to a 20% bonus, which fades out over 2 minutes. A round still can't score more than 5,000.
 - **Settings** (under the big sign): region (world, a continent or a country), a clock per round, and whether you can walk around.
+- **Lessons**: a drawn field guide in the Training ground with seven lessons: bollards, warning signs, soil colour, zebra crossings, crash barriers, utility poles and road lines. Each one explains what to look for, shows a card per country variant, puts the look-alikes side by side, then gives an 8-question test. Drawings you miss go into your notebook for drilling. Each fact is marked *Solid clue* or *Worth double-checking*.
+  - **Editing lessons**: everything is in `src/lessons/content.ts`. Add a country variant by adding data; its drawing is generated from the description (`body`, `band`, `reflector`, `stripes` and so on). `npm test` checks that country codes, pairs and drawings are valid.
 - **Save clue**: on any round result, or in the sandbox, point the camera at something telling (a bollard, a pole, a sign) and save it with a note. It goes into that category's page in **Your notebook**, and you can drill it later with spaced repetition. Saved clues you keep getting right come up less often.
 - **Export / Import clues**: back up your notebook as JSON or move it to another browser.
 - **Logbook**: your trips, best score, the countries that trip you up and drill accuracy.

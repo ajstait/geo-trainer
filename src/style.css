@@ -232,3 +232,63 @@ table.stats th { color: var(--line-grey); font-weight: 600; font-size: var(--ste
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- lessons: a field guide ---------- */
+.lesson-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .9rem; margin-top: 1rem; }
+.lesson-tile { background: #f3f1e7; color: #23262a; text-decoration: none; border-radius: 4px 10px 10px 4px; padding: .6rem .6rem .8rem; display: flex; flex-direction: column; gap: .25rem;
+  box-shadow: 3px 4px 0 rgba(0,0,0,.25); border-left: 6px solid var(--sign-green); }
+.lesson-tile:hover { box-shadow: 3px 4px 0 rgba(0,0,0,.25), 0 0 0 3px var(--warn); }
+.lesson-tile.done { border-left-color: var(--warn); }
+.lesson-title { font-weight: 800; font-size: var(--step-1); line-height: 1.15; }
+.lesson-meta { font-size: var(--step--1); color: #4d5358; }
+.plate-drawing { background: #f3f1e7; border-radius: 6px; overflow: hidden; }
+.plate-drawing svg { display: block; width: 100%; height: auto; }
+.lesson-tile .plate-drawing { border: 2px solid #23262a; }
+
+.lesson-head { margin-bottom: .6rem; font-size: var(--step--1); }
+.lesson-head a { text-decoration: none; }
+.progress i.seen { background: var(--line-grey); }
+.progress i.here { background: var(--warn); }
+.lesson-spread { margin-top: 1rem; background: #f3f1e7; color: #23262a; border-radius: 6px 14px 14px 6px; padding: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: center;
+  box-shadow: 4px 6px 0 rgba(0,0,0,.3); min-height: 420px; }
+.lesson-spread > .plate-drawing { border: 3px solid #23262a; max-width: 380px; width: 100%; justify-self: center; }
+.lesson-spread.pair, .lesson-spread.pick { grid-template-columns: 1fr; align-items: start; }
+.lesson-text h1 { font-size: var(--step-3); }
+.lesson-text h3 { margin-top: 1.1rem; margin-bottom: .2rem; }
+.lesson-text p { color: #3b3f44; }
+.lesson-text .tip { font-size: var(--step-1); line-height: 1.4; color: #23262a; }
+.lesson-spread .muted { color: #6b7176; }
+.lesson-spread .hand { color: var(--sign-green-dark); }
+.lesson-spread .feedback { background: #fff; color: #23262a; margin-top: .8rem; }
+.lesson-spread .feedback .hand { display: block; }
+.lesson-spread .btn:not(.btn-primary):not(.choice) { background: transparent; color: #23262a; border-color: #23262a; }
+.collage { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.collage .plate-drawing { border: 2px solid #23262a; }
+.country-list { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.country-list .plate { font-size: var(--step--1); padding: .2rem .55rem; }
+.badge { display: inline-block; font-weight: 800; font-size: var(--step--1); padding: .2rem .6rem; border-radius: 4px; margin-bottom: .6rem; }
+.badge.solid { background: var(--sign-green); color: var(--sign-white); }
+.badge.check { background: var(--warn); color: #1d1a10; }
+.pair-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.pair-row figure { margin: 0; }
+.pair-row .plate-drawing { border: 3px solid #23262a; max-width: 320px; }
+.pair-row figcaption { margin-top: .5rem; }
+.note { font-size: 1.6rem; margin: .4rem 0 0; }
+.drawing-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.drawing-choice { appearance: none; border: 3px solid #23262a; border-radius: 8px; padding: 0; background: #f3f1e7; cursor: pointer; overflow: hidden; }
+.drawing-choice:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--warn); }
+.drawing-choice:disabled { cursor: default; }
+.drawing-choice.right { border-color: var(--sign-green); box-shadow: 0 0 0 4px var(--sign-green); }
+.drawing-choice.wrong { border-color: var(--stop); box-shadow: 0 0 0 4px var(--stop); }
+.drawing-choice.dim { opacity: .4; }
+.lesson-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.2rem; }
+.drill .clue .plate-drawing { height: 100%; display: grid; place-items: center; }
+.drill .clue .plate-drawing svg { max-height: 100%; width: auto; }
+@media (max-width: 760px) {
+  .lesson-spread { grid-template-columns: 1fr; padding: 1rem; }
+  .drawing-choices { grid-template-columns: 1fr 1fr; }
+}
+.lesson-spread.finished { min-height: 0; }
+.missed-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin: .4rem 0 1.4rem; }
+.missed-row figure { margin: 0; font-size: var(--step--1); }
+.missed-row .plate-drawing { border: 2px solid #23262a; margin-bottom: .35rem; }

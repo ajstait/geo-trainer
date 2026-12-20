@@ -37,13 +37,12 @@ describe('buildTest', () => {
 
 describe('look-alikes', () => {
   it('never offers a look-alike variant\'s country as a wrong answer', () => {
-    const signs = LESSONS.find((l) => l.id === 'signs')!;
-    const diamond = signs.variants.find((v) => v.id === 'diamond')!;
-    expect(diamond.lookAlikes).toContain('jp-diamond');
+    const bollards = LESSONS.find((l) => l.id === 'bollards')!;
+    expect(bollards.variants.find((v) => v.id === 'fr')!.lookAlikes).toContain('pl');
     for (let seed = 0; seed < 200; seed++) {
-      for (const q of buildTest(signs, mulberry32(seed))) {
-        if (q.kind === 'country' && q.variant.id === 'diamond') expect(q.choices).not.toContain('JP');
-        if (q.kind === 'country' && q.variant.id === 'jp-diamond') expect(q.choices).not.toContain('US');
+      for (const q of buildTest(bollards, mulberry32(seed))) {
+        if (q.kind === 'country' && q.variant.id === 'fr') expect(q.choices).not.toContain('PL');
+        if (q.kind === 'country' && q.variant.id === 'pl') expect(q.choices).not.toContain('FR');
       }
     }
   });

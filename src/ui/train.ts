@@ -11,6 +11,7 @@ import { regionSelect } from './regions';
 import { navigate } from './router';
 import { toast } from './saveclue';
 import { shell } from './shell';
+import { lessonTiles } from './lesson';
 
 const pct = (a: { right: number; total: number }) => (a.total ? `${Math.round((100 * a.right) / a.total)}% right over ${a.total} cards` : 'Not drilled yet');
 
@@ -75,6 +76,10 @@ export function trainView(root: HTMLElement): void {
   shell(root,
     el('h1', {}, 'Training ground'),
     el('p', { class: 'muted' }, 'No clock and no points here. Just you, the roadside and a notebook.'),
+    el('h2', { style: 'margin-top:2rem' }, 'Lessons'),
+    el('p', { class: 'muted' }, 'A field guide to the roadside: learn one kind of clue from drawings, compare the look-alikes, then take a short test.'),
+    lessonTiles(),
+    el('h2', { style: 'margin-top:2.75rem' }, 'Practice'),
     el('section', { class: 'lanes' },
       el('div', { class: 'panel go' },
         el('h2', {}, 'Country quiz'),

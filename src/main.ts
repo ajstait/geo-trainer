@@ -7,6 +7,7 @@ import { trainView } from './ui/train';
 import { drillView } from './ui/drill';
 import { sandboxView } from './ui/sandbox';
 import { statsView } from './ui/stats';
+import { lessonView } from './ui/lesson';
 import { addRoute, startRouter } from './ui/router';
 
 onAuthFailure(() => {
@@ -21,5 +22,6 @@ addRoute(/^\/train$/, trainView);
 addRoute(/^\/drill\/(quiz|my|mly)\/(.+)$/, drillView);
 addRoute(/^\/sandbox\/([A-Z]{2})$/, sandboxView);
 addRoute(/^\/stats$/, statsView);
+addRoute(/^\/lesson\/([\w-]+)$/, lessonView);
 
 startRouter();
