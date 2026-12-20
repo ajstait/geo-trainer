@@ -1,13 +1,14 @@
 export type ClueSource =
   | { type: 'pano'; panoId: string; heading: number; pitch: number; zoom: number }
-  | { type: 'image'; url: string; attribution: string };
+  | { type: 'image'; url: string; attribution: string }
+  | { type: 'drawing'; lessonId: string; variantId: string };
 
 export type ClueItem = { id: string; country: string; source: ClueSource; note: string };
 export type CluePack = { id: string; category: string; items: ClueItem[] };
 
 export const CATEGORIES = [
-  'Road signs', 'Motorway signs', 'Bollards', 'Lampposts', 'Utility poles',
-  'Road markings', 'Licence plates', 'Scenery', 'Other',
+  'Road signs', 'Motorway signs', 'Bollards', 'Crash barriers', 'Zebra crossings', 'Road markings',
+  'Utility poles', 'Lampposts', 'Soil colour', 'Licence plates', 'Scenery', 'Other',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -19,6 +20,7 @@ function validSource(s: unknown): s is ClueSource {
   if (!isObj(s)) return false;
   if (s.type === 'pano') return isStr(s.panoId) && isNum(s.heading) && isNum(s.pitch) && isNum(s.zoom);
   if (s.type === 'image') return isStr(s.url) && typeof s.attribution === 'string';
+  if (s.type === 'drawing') return isStr(s.lessonId) && isStr(s.variantId);
   return false;
 }
 

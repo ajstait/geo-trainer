@@ -26,3 +26,11 @@ export function deleteMyClue(category: string, id: string): void {
   m[category] = (m[category] ?? []).filter((c) => c.id !== id);
   save('myclues', m);
 }
+
+/** Saves a clue unless one with the same source is already in that category (used for lesson mistakes). */
+export function saveMyClueOnce(clue: Omit<ClueItem, 'id'> & { category: string }): boolean {
+  const same = JSON.stringify(clue.source);
+  if (myCluesPack(clue.category).items.some((i) => JSON.stringify(i.source) === same)) return false;
+  saveMyClue(clue);
+  return true;
+}

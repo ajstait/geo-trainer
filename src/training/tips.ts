@@ -23,6 +23,17 @@ export const TIPS: Record<Category, Tip[]> = {
     { countries: ['PL'], tip: 'White bollard with a red band and a white reflector.' },
   ],
   Lampposts: [],
+  'Crash barriers': [
+    { countries: ['JP'], tip: 'White-painted guardrails.' },
+  ],
+  'Zebra crossings': [
+    { countries: ['CH'], tip: 'Yellow zebra crossings.' },
+    { countries: ['GB', 'IE'], tip: 'Belisha beacons: amber globes on striped poles.' },
+  ],
+  'Soil colour': [
+    { countries: ['BR'], tip: 'Deep red-orange earth.' },
+    { countries: ['IS'], tip: 'Black volcanic gravel.' },
+  ],
   'Utility poles': [
     { countries: ['HU', 'RO'], tip: 'Concrete poles with rows of holes up the post.' },
     { countries: ['JP'], tip: 'Dense overhead wiring; poles often carry yellow-and-black striped guards.' },
