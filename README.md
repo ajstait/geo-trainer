@@ -1,0 +1,42 @@
+# Geo Trainer
+
+A personal location-guessing game on Google Street View. You're dropped on a road somewhere, you look around, then you pin where you think you are. Closer and quicker scores more. There's also a training ground for learning country clues: a country quiz, notebook decks you build yourself, real road-sign photos and a free-roam sandbox.
+
+Everything runs in your browser. No server, no accounts. Progress is saved in the browser's local storage.
+
+## Set up
+
+1. **Get a Google Maps API key**
+   - Go to the Google Cloud console, create a project and turn on billing. Street View has a monthly free allowance, which is plenty for one player.
+   - Enable the **Maps JavaScript API**.
+   - Create an API key. Under *Application restrictions*, choose *Websites* and add `http://localhost:5173/*`. Under *API restrictions*, limit it to the Maps JavaScript API.
+2. **Add the key**: copy `.env.example` to `.env.local` and fill in `VITE_GOOGLE_MAPS_API_KEY`.
+3. **Run it**
+   ```bash
+   npm install
+   npm run dev
+   ```
+   Then open http://localhost:5173.
+
+### Optional: real road-sign drills
+
+Get a free client token from Mapillary (mapillary.com, Developers → Register an application) and put it in `.env.local` as `VITE_MAPILLARY_TOKEN`. The Training ground then shows **Real road signs**, which quizzes you on photos of actual signs.
+
+## How it plays
+
+- **Play**: 5 rounds, up to 5,000 points each. You get the full 5,000 within 150 m, falling away with distance (about 1,840 at 2,000 km). Guess fast for up to a 20% bonus, which fades out over 2 minutes. A round still can't score more than 5,000.
+- **Settings** (under the big sign): region (world, a continent or a country), a clock per round, and whether you can walk around.
+- **Save clue**: on any round result, or in the sandbox, point the camera at something telling (a bollard, a pole, a sign) and save it with a note. It goes into that category's page in **Your notebook**, and you can drill it later with spaced repetition. Saved clues you keep getting right come up less often.
+- **Export / Import clues**: back up your notebook as JSON or move it to another browser.
+- **Logbook**: your trips, best score, the countries that trip you up and drill accuracy.
+
+## Development
+
+```bash
+npm test         # unit tests (Vitest)
+npm run build    # type-check and production build
+```
+
+Code map: `src/game` (scoring, sampling, countries), `src/geo` (distance, borders), `src/training` (decks, spaced repetition, Mapillary), `src/maps` (Google adapter), `src/ui` (screens).
+
+Country borders come from Natural Earth via `world-atlas`, so a found location is checked to be in the country that was picked.
