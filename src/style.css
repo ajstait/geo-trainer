@@ -179,7 +179,7 @@ textarea.input { min-height: 7rem; resize: vertical; font-family: var(--hand); f
 .tips .cc { color: var(--sign-green); font-weight: 500; }
 
 /* drills */
-.drill { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1rem; height: calc(100vh - 60px); padding: 1rem; }
+.drill { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1rem; height: calc(100dvh - 60px); padding: 1rem; }
 .drill .clue { position: relative; border-radius: 12px; overflow: hidden; background: #000; border: 3px solid var(--asphalt-3); }
 .drill .clue img { width: 100%; height: 100%; object-fit: contain; }
 .drill .clue .attr { position: absolute; left: 8px; bottom: 8px; font-size: .75rem; background: rgba(0,0,0,.65); padding: .1rem .45rem; border-radius: 4px; }
@@ -292,3 +292,86 @@ table.stats th { color: var(--line-grey); font-weight: 600; font-size: var(--ste
 .missed-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin: .4rem 0 1.4rem; }
 .missed-row figure { margin: 0; font-size: var(--step--1); }
 .missed-row .plate-drawing { border: 2px solid #23262a; margin-bottom: .35rem; }
+
+/* ---------- phones ---------- */
+html { -webkit-text-size-adjust: 100%; }
+button, a, .dest, .choice, .drawing-choice { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.topbar { padding-top: max(.65rem, env(safe-area-inset-top)); padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+.hud { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+.page, .home { padding-bottom: max(4rem, calc(env(safe-area-inset-bottom) + 2rem)); }
+.distsign-bar { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+.stage, .result { height: 100dvh; }
+
+/* touch guess map: a button, then a bottom sheet */
+.map-fab { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); z-index: 3; min-height: 52px; padding: .8rem 1.4rem;
+  font-size: var(--step-1); box-shadow: 0 0 0 3px #1d1a10 inset, 0 6px 18px rgba(0,0,0,.4); }
+.guess.touch { position: absolute; left: 0; right: 0; bottom: 0; width: auto; opacity: 1; z-index: 4; padding: .6rem .6rem max(.6rem, env(safe-area-inset-bottom)); background: var(--asphalt-2);
+  border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.45); transform: translateY(110%); transition: transform .22s ease; }
+.guess.touch.open { transform: none; }
+.guess.touch:hover { width: auto; }
+.guess.touch .gmap, .guess.touch:hover .gmap { height: 58dvh; border-radius: 12px; }
+.guess-actions { display: flex; gap: .5rem; }
+.guess-actions .btn { min-height: 48px; }
+.guess-actions .btn-primary { flex: 1; }
+.guess:not(.touch) .guess-actions .btn { width: 100%; }
+
+@media (hover: none) {
+  .nav-hint { font-size: var(--step--1); }
+  .btn { min-height: 44px; }
+}
+
+@media (max-width: 600px) {
+  .topbar { gap: .8rem; padding-bottom: .55rem; }
+  .topbar .brand-name { display: none; }
+  .topbar .shield { font-size: 1rem; }
+  .topbar nav { gap: 1.1rem; }
+  .page { padding: 1.25rem 1rem 3rem; }
+  .home { padding: 1.25rem .9rem 3rem; padding-top: max(1.25rem, env(safe-area-inset-top)); }
+  .bigsign { padding: 1rem .9rem .8rem; }
+  .bigsign .title { padding: .2rem .3rem .8rem; }
+  .dest { padding: .75rem .3rem; gap: .7rem; }
+  .dest .arrow { font-size: 2rem; }
+  .lede { font-size: var(--step-0); }
+
+  /* round result: compact sign, buttons full width */
+  .distsign-bar { gap: .6rem; padding: .7rem .7rem max(.7rem, env(safe-area-inset-bottom)); }
+  .distsign { min-width: 0; width: 100%; padding: .55rem .9rem .65rem; }
+  .distsign .verdict { font-size: var(--step-1); }
+  .distsign .line { font-size: var(--step-0); }
+  .distsign .total { font-size: var(--step-2); }
+  .distsign-bar .spacer { display: none; }
+  .distsign-bar > .btn { flex: 1; min-height: 48px; }
+  .trip-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); flex-basis: 100%; }
+  .trip-list .plate { font-size: var(--step--1); padding: .25rem .5rem; }
+
+  /* quiz: picture on top, answers always in view */
+  .drill { height: calc(100dvh - 56px - env(safe-area-inset-top)); grid-template-rows: minmax(0, 1fr) auto; padding: .6rem .6rem max(.6rem, env(safe-area-inset-bottom)); gap: .6rem; }
+  .drill .clue { height: auto; min-height: 0; }
+  .drill .side { gap: .5rem; overflow: visible; }
+  .drill .side h2 { font-size: var(--step-1); margin: 0; }
+  .drill .side > p { margin: 0; }
+  .choice { padding: .75rem .4rem; font-size: var(--step-0); min-height: 52px; }
+
+  /* sandbox: Street View on top, notes below */
+  .sandbox { position: static; display: flex; flex-direction: column; }
+  .sandbox .pano { height: 58dvh; }
+  .sandbox .side { overflow: visible; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+  /* lessons */
+  .lesson-spread { padding: 1rem; gap: 1rem; min-height: 0; }
+  .lesson-spread > .plate-drawing { max-width: 300px; }
+  .collage { grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+  .lesson-text h1 { font-size: var(--step-2); }
+  .pair-row { gap: .7rem; }
+  .note { font-size: 1.35rem; }
+  .lesson-nav { position: sticky; bottom: 0; background: var(--asphalt); padding: .6rem 0 max(.6rem, env(safe-area-inset-bottom)); margin-top: .6rem; z-index: 2; }
+  .lesson-nav .btn { min-width: 6.5rem; min-height: 48px; }
+  .lesson-shelf { grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+  .tally .plate { min-width: 0; flex: 1; }
+  .tally .plate b { font-size: var(--step-2); }
+  table.stats { font-size: var(--step--1); }
+  .modal { padding: 1rem; }
+}
+.guess.touch .btn { width: auto; }
+.guess.touch .sheet-close { flex: 0 0 auto; }
+@media (max-width: 600px) { .nav-hint { display: none; } }

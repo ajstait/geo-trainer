@@ -8,6 +8,7 @@ import { recordDrill } from '../stats';
 import { saveMyClueOnce } from '../training/myclues';
 import { el } from './dom';
 import { shell } from './shell';
+import { isTouch, onSwipe } from './touch';
 
 type Step =
   | { kind: 'intro' }
@@ -89,7 +90,7 @@ export function lessonView(root: HTMLElement, [id]: string[]): () => void {
 
   const nav = (nextLabel: string) => el('div', { class: 'lesson-nav' },
     el('button', { class: 'btn', disabled: !canGoBack(), onclick: () => go(at - 1) }, 'Back'),
-    el('span', { class: 'muted' }, steps[at].kind === 'question' ? '' : 'Arrow keys work too'),
+    el('span', { class: 'muted nav-hint' }, steps[at].kind === 'question' ? '' : isTouch() ? 'Swipe for the next card' : 'Arrow keys work too'),
     el('button', { class: 'btn btn-primary', disabled: !canGoOn(), onclick: () => go(at + 1) }, nextLabel),
   );
 
@@ -201,6 +202,10 @@ export function lessonView(root: HTMLElement, [id]: string[]): () => void {
     if (e.key === 'ArrowLeft' && canGoBack()) go(at - 1);
   };
   document.addEventListener('keydown', key);
+  onSwipe(page, (dir) => {
+    if (dir === 'left' && canGoOn() && at < steps.length - 1) go(at + 1);
+    if (dir === 'right' && canGoBack()) go(at - 1);
+  });
   render();
   return () => document.removeEventListener('keydown', key);
 }

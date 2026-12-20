@@ -78,8 +78,9 @@ export function createPanorama(
     clickToGo: opts.allowMove,
     linksControl: opts.allowMove,
     disableDefaultUI: false,
-    panControl: true,
-    zoomControl: true,
+    // Phones pinch to zoom and drag to look; the on-screen buttons just cover the view there.
+    panControl: !matchMedia('(hover: none)').matches,
+    zoomControl: !matchMedia('(hover: none)').matches,
   });
   if (!opts.allowMove) {
     // Block arrow-key movement while still allowing look-around with the mouse.

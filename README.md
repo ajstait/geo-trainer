@@ -22,6 +22,23 @@ Everything runs in your browser. No server, no accounts. Progress is saved in th
 
 Get a free client token from Mapillary (mapillary.com, Developers → Register an application) and put it in `.env.local` as `VITE_MAPILLARY_TOKEN`. The Training ground then shows **Real road signs**, which quizzes you on photos of actual signs.
 
+## On your iPhone
+
+The app is designed for iPhone first: a Map button opens a pull-up map so Street View keeps the screen, lessons swipe between cards, and it respects the notch and home bar.
+
+Your phone needs a web address, so publish it with GitHub Pages (free):
+
+1. Push this project to a GitHub repository on the `main` branch.
+2. In the repository: **Settings → Pages → Source: GitHub Actions**.
+3. **Settings → Secrets and variables → Actions**: add `VITE_GOOGLE_MAPS_API_KEY` (and optionally `VITE_MAPILLARY_TOKEN`).
+4. In Google Cloud, add `https://<your-github-name>.github.io/*` to the key's allowed websites. The key is visible in the published page, as with any Maps website, so this restriction is what protects it.
+5. Each push to `main` publishes to `https://<your-github-name>.github.io/<repo-name>/`.
+6. Open that address in Safari, tap **Share → Add to Home Screen**. It opens full screen like an app, with its own icon.
+
+Progress is saved on the phone, separately from any computer. Use **Export clues** / **Import clues** to move your notebook between them.
+
+Quick test without publishing: run `npm run dev -- --host` and open the "Network" address it prints on your phone (same Wi-Fi). Add that address to the key's allowed websites too.
+
 ## How it plays
 
 - **Play**: 5 rounds, up to 5,000 points each. You get the full 5,000 within 150 m, falling away with distance (about 1,840 at 2,000 km). Guess fast for up to a 20% bonus, which fades out over 2 minutes. A round still can't score more than 5,000.
