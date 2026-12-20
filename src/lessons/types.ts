@@ -18,6 +18,8 @@ export type Variant = {
   drawing: Drawing;
   /** false for the "default look" that tells you little; shown in the lesson, left out of tests. */
   inTest?: boolean;
+  /** Variants that look the same at a glance: their countries are never offered as wrong answers. */
+  lookAlikes?: string[];
 };
 
 export type Pair = { a: string; b: string; note: string };
