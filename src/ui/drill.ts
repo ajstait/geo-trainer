@@ -32,7 +32,7 @@ async function quizDeck(region: RegionFilter): Promise<Deck> {
   const ctx = await getContext();
   const deckCountries = countriesFor(region).map((c) => c.code);
   return {
-    title: `Country quiz · ${regionLabel(region)}`,
+    title: `Country quiz: ${regionLabel(region)}`,
     statsCategory: 'Country quiz',
     maps: ctx.maps,
     next: async () => {
@@ -46,7 +46,7 @@ async function quizDeck(region: RegionFilter): Promise<Deck> {
 /** Personal clues for one category, with spaced repetition. */
 async function myDeck(category: string): Promise<Deck> {
   const pack = myCluesPack(category);
-  if (!pack.items.length) throw new Error(`No clues saved in ${category} yet. Use "Save clue" while playing or in the sandbox.`);
+  if (!pack.items.length) throw new Error(`Nothing in your ${category} notebook yet. When you spot one in a game or the sandbox, press Save clue.`);
   const maps = pack.items.some((i) => i.source.type === 'pano') && apiKey() ? (await getContext()).maps : null;
   const key = `leitner:${pack.id}`;
   const session = load<number>(`session:${pack.id}`, 0) + 1;
@@ -55,7 +55,7 @@ async function myDeck(category: string): Promise<Deck> {
   const deckCountries = pack.items.map((i) => i.country);
   let last: string | null = null;
   return {
-    title: `My Clues · ${category}`,
+    title: `Your ${category.toLowerCase()}`,
     statsCategory: category,
     maps,
     next: async () => {
@@ -74,7 +74,7 @@ async function myDeck(category: string): Promise<Deck> {
 /** Road-sign photos from Mapillary across a continent. */
 async function mapillaryDeck(continent: Continent): Promise<Deck> {
   const token = mapillaryToken();
-  if (!token) throw new Error('Add VITE_MAPILLARY_TOKEN to .env.local to use Mapillary drills.');
+  if (!token) throw new Error('Sign photos come from Mapillary. Add VITE_MAPILLARY_TOKEN to .env.local and restart.');
   const ctx = apiKey() ? await getContext().catch(() => null) : null;
   const countries = shuffle(COUNTRIES.filter((c) => c.continent === continent), Math.random).slice(0, 5);
   const batches = await Promise.all(countries.map((c) =>
@@ -83,11 +83,11 @@ async function mapillaryDeck(continent: Continent): Promise<Deck> {
       seed: ctx ? () => ctx.next({ kind: 'country', code: c.code }).then((l) => l.location) : undefined,
     }).catch((e: Error) => { if (e.message.includes('token')) throw e; return []; })));
   const items = shuffle(batches.flat(), Math.random);
-  if (!items.length) throw new Error('Mapillary returned no signs this time. Try again or another continent.');
+  if (!items.length) throw new Error('Mapillary had no sign photos near the roads it checked. Try again, or another continent.');
   const deckCountries = COUNTRIES.filter((c) => c.continent === continent).map((c) => c.code);
   let i = 0;
   return {
-    title: `Road signs · ${continent} (Mapillary)`,
+    title: `Real road signs: ${continent}`,
     statsCategory: 'Road signs (Mapillary)',
     maps: null,
     next: async () => {
@@ -110,20 +110,23 @@ export function drillView(root: HTMLElement, [kind, arg]: string[]): () => void 
     : Promise.reject(new Error('Unknown drill'));
 
   const start = () => {
-    host.replaceChildren(loadingOverlay('Preparing drill…'));
+    host.replaceChildren(loadingOverlay(kind === 'mly' ? 'Collecting sign photos…' : 'Shuffling the cards…'));
     build().then((deck) => alive && run(deck), (err) => alive && host.replaceChildren(errorOverlay(err, start)));
   };
 
   const run = (deck: Deck) => {
     let card = 0;
     let right = 0;
+    const marks: ('right' | 'wrong' | undefined)[] = [];
+    const progress = () => el('div', { class: 'progress', 'aria-label': `${right} right so far` },
+      ...Array.from({ length: CARDS_PER_SESSION }, (_, i) => el('i', { class: marks[i] })));
     const clue = el('div', { class: 'clue' });
     const side = el('div', { class: 'side' });
     host.replaceChildren(el('div', { class: 'drill' }, clue, side));
 
     const ask = async () => {
       card++;
-      side.replaceChildren(el('h2', {}, deck.title), el('p', { class: 'muted' }, `Card ${card} of ${CARDS_PER_SESSION} · ${right} right`), el('div', { class: 'spinner' }));
+      side.replaceChildren(el('h2', {}, deck.title), progress(), el('div', { class: 'road-loader', 'aria-hidden': 'true' }));
       let q: Question;
       try {
         q = await deck.next();
@@ -137,37 +140,42 @@ export function drillView(root: HTMLElement, [kind, arg]: string[]): () => void 
       const buttons = q.choices.map((code) => el('button', { class: 'btn choice', onclick: () => answer(code) }, countryName(code)));
       side.replaceChildren(
         el('h2', {}, deck.title),
-        el('p', { class: 'muted' }, `Card ${card} of ${CARDS_PER_SESSION} · ${right} right`),
-        el('p', {}, 'Which country is this?'),
+        progress(),
+        el('p', {}, q.allowMove ? 'Have a wander. Which country is this?' : 'Which country is this?'),
         el('div', { class: 'choices' }, ...buttons),
         feedback,
       );
       const answer = (code: string) => {
         const correct = code === q.item.country;
         if (correct) right++;
+        marks.push(correct ? 'right' : 'wrong');
+        side.querySelector('.progress')?.replaceWith(progress());
         buttons.forEach((b, i) => {
           b.setAttribute('disabled', '');
           if (q.choices[i] === q.item.country) b.classList.add('right');
           else if (q.choices[i] === code) b.classList.add('wrong');
+          else b.classList.add('dim');
         });
         recordDrill(deck.statsCategory, q.item.country, correct);
         deck.answered?.(q.item, correct);
         const last = card >= CARDS_PER_SESSION;
         feedback.replaceChildren(el('div', { class: 'feedback' },
-          el('strong', {}, correct ? 'Correct! ' : `It was ${countryByCode(q.item.country)?.name ?? q.item.country}. `),
-          q.item.note ? el('p', { style: 'margin:.4rem 0 0' }, q.item.note) : null,
+          el('strong', {}, correct ? 'Correct.' : `Not quite. It's ${countryByCode(q.item.country)?.name ?? q.item.country}.`),
+          q.item.note ? el('span', { class: 'hand' }, q.item.note) : null,
         ), el('div', { class: 'row', style: 'margin-top:.6rem' },
-          el('button', { class: 'btn btn-primary', onclick: () => (last ? finish() : ask()) }, last ? 'Finish' : 'Next'),
+          el('button', { class: 'btn btn-primary', onclick: () => (last ? finish() : ask()) }, last ? 'See how you did' : 'Next card'),
         ));
       };
     };
 
     const finish = () => {
+      const line = right === CARDS_PER_SESSION ? 'Clean sheet.' : right >= 7 ? 'Getting the hang of it.' : right >= 4 ? 'Halfway there.' : 'These ones need more miles.';
       host.replaceChildren(el('div', { class: 'page' },
-        el('h2', {}, `${right} / ${CARDS_PER_SESSION}`),
+        el('h1', {}, `${right} out of ${CARDS_PER_SESSION}. ${line}`),
         el('p', { class: 'muted' }, deck.title),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn btn-primary', onclick: start }, 'Another round'),
+        progress(),
+        el('div', { class: 'row', style: 'margin-top:1.2rem' },
+          el('button', { class: 'btn btn-primary', onclick: start }, 'Go again'),
           el('a', { class: 'btn', href: '#/train' }, 'Back to training'),
         ),
       ));

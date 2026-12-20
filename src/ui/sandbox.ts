@@ -19,14 +19,14 @@ export function sandboxView(root: HTMLElement, [code]: string[]): () => void {
   const reveal = el('div');
   const picker = regionSelect({ kind: 'country', code }, { countriesOnly: true });
   picker.addEventListener('change', () => navigate(`#/sandbox/${picker.value.slice(2)}`));
-  const notes = el('textarea', { class: 'input', placeholder: `Your notes on ${countryName(code)}…` });
+  const notes = el('textarea', { class: 'input', placeholder: `What gives ${countryName(code)} away?` });
   notes.value = load<string>(`notes:${code}`, '');
   notes.addEventListener('input', () => save(`notes:${code}`, notes.value));
   let pano: google.maps.StreetViewPanorama | null = null;
   let current: { panoId: string; location: { lat: number; lng: number } } | null = null;
 
   const load_ = async () => {
-    panoEl.replaceChildren(loadingOverlay(`Finding a spot in ${countryName(code)}…`));
+    panoEl.replaceChildren(loadingOverlay(`Finding a road in ${countryName(code)}…`));
     reveal.replaceChildren();
     try {
       const ctx = await getContext();
@@ -55,15 +55,15 @@ export function sandboxView(root: HTMLElement, [code]: string[]): () => void {
   };
 
   wrap.append(panoEl, el('aside', { class: 'side' },
-    el('h2', {}, 'Sandbox'),
+    el('h2', {}, `Sandbox: ${countryName(code)}`),
     el('label', { class: 'field' }, el('span', {}, 'Country'), picker),
     el('div', { class: 'row' },
-      el('button', { class: 'btn btn-primary', onclick: load_ }, 'New location'),
-      el('button', { class: 'btn', onclick: showReveal }, 'Where am I?'),
+      el('button', { class: 'btn btn-primary', onclick: load_ }, 'Somewhere else'),
+      el('button', { class: 'btn', onclick: showReveal }, 'Show me where'),
       el('button', { class: 'btn', onclick: () => pano && current && openSaveClue({ panoId: current.panoId, pov: currentPov(pano), country: code }) }, 'Save clue'),
     ),
     reveal,
-    el('label', { class: 'field' }, el('span', {}, `Notes on ${countryName(code)}`), notes),
+    el('label', { class: 'field' }, el('span', {}, 'Your notes (saved as you type)'), notes),
   ));
   load_();
   return () => { alive = false; };

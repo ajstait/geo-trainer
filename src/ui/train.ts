@@ -12,7 +12,7 @@ import { navigate } from './router';
 import { toast } from './saveclue';
 import { shell } from './shell';
 
-const pct = (a: { right: number; total: number }) => (a.total ? `${Math.round((100 * a.right) / a.total)}% of ${a.total}` : 'no answers yet');
+const pct = (a: { right: number; total: number }) => (a.total ? `${Math.round((100 * a.right) / a.total)}% right over ${a.total} cards` : 'Not drilled yet');
 
 export function trainView(root: HTMLElement): void {
   const stats = getDrillStats();
@@ -26,15 +26,19 @@ export function trainView(root: HTMLElement): void {
     const n = myCluesPack(cat).items.length;
     const tips = TIPS[cat];
     const tipList = el('ul', { class: 'tips', hidden: true },
-      ...tips.map((t) => el('li', {}, el('span', { class: 'cc' }, t.countries.map(countryName).join(', ')), ' — ', t.tip)));
-    if (!tips.length) tipList.append(el('li', { class: 'muted' }, 'No notes yet. Save clues as you play to build this deck.'));
-    return el('div', { class: 'card' },
+      ...tips.map((t) => el('li', {}, el('span', { class: 'cc' }, t.countries.map(countryName).join(', ')), ': ', t.tip)));
+    if (!tips.length) tipList.append(el('li', {}, 'Blank page so far. Save the ones you spot.'));
+    return el('div', { class: 'page-card' },
       el('h3', {}, cat),
-      el('p', {}, `${n} saved clue${n === 1 ? '' : 's'} · ${pct(accuracy(stats[cat]))}`),
+      el('span', { class: 'count' }, n ? `${n} clue${n === 1 ? '' : 's'} collected. ${pct(accuracy(stats[cat]))}` : 'No clues collected yet'),
       tipList,
       el('div', { class: 'row' },
-        el('button', { class: 'btn btn-small', onclick: () => { tipList.hidden = !tipList.hidden; } }, 'Study notes'),
-        el('button', { class: 'btn btn-small btn-primary', disabled: n === 0, onclick: () => navigate(`#/drill/my/${encodeURIComponent(cat)}`) }, 'Drill'),
+        el('button', { class: 'btn btn-small', 'aria-expanded': 'false', onclick: (e: Event) => {
+          tipList.hidden = !tipList.hidden;
+          (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(!tipList.hidden));
+          (e.currentTarget as HTMLElement).textContent = tipList.hidden ? 'Read notes' : 'Hide notes';
+        } }, 'Read notes'),
+        el('button', { class: 'btn btn-small btn-primary', disabled: n === 0, title: n ? undefined : 'Save a clue in this category first', onclick: () => navigate(`#/drill/my/${encodeURIComponent(cat)}`) }, 'Drill these'),
       ),
     );
   };
@@ -58,7 +62,7 @@ export function trainView(root: HTMLElement): void {
       toast(`Imported ${added} clue${added === 1 ? '' : 's'}`);
       navigate('#/train');
     } catch (e) {
-      toast(`Import failed: ${e instanceof Error ? e.message : e}`);
+      toast(`Couldn't import that file. ${e instanceof Error ? e.message : e}`);
     }
   });
   const exportClues = () => {
@@ -69,34 +73,35 @@ export function trainView(root: HTMLElement): void {
   };
 
   shell(root,
-    el('h1', {}, 'Training'),
-    el('section', { class: 'cards' },
-      el('div', { class: 'card card-play' },
+    el('h1', {}, 'Training ground'),
+    el('p', { class: 'muted' }, 'No clock and no points here. Just you, the roadside and a notebook.'),
+    el('section', { class: 'lanes' },
+      el('div', { class: 'panel go' },
         el('h2', {}, 'Country quiz'),
-        el('p', {}, 'A random Street View spot. Look around, then pick the country from four.'),
-        el('label', { class: 'field' }, el('span', {}, 'Region'), quizRegion),
+        el('p', {}, 'Dropped somewhere random. Look around, then pick from four countries.'),
+        el('label', { class: 'field' }, el('span', {}, 'Where to'), quizRegion),
         el('button', { class: 'btn btn-primary', disabled: !hasKey, onclick: () => navigate(`#/drill/quiz/${encodeURIComponent(quizRegion.value)}`) }, 'Start quiz'),
       ),
-      el('div', { class: 'card' },
+      el('div', { class: 'panel roam' },
         el('h2', {}, 'Sandbox'),
-        el('p', {}, 'Explore one country with no timer. Take notes and save clues.'),
+        el('p', {}, 'Explore one country for as long as you like. Jot notes and save clues as you go.'),
         el('label', { class: 'field' }, el('span', {}, 'Country'), sandboxCountry),
         el('button', { class: 'btn', disabled: !hasKey, onclick: () => navigate(`#/sandbox/${sandboxCountry.value.slice(2)}`) }, 'Open sandbox'),
       ),
-      el('div', { class: 'card' },
-        el('h2', {}, 'Road signs (Mapillary)'),
+      el('div', { class: 'panel signs' },
+        el('h2', {}, 'Real road signs'),
         mapillaryToken()
-          ? el('p', {}, `Real sign photos from Mapillary. ${pct(accuracy(stats['Road signs (Mapillary)']))}`)
-          : el('p', {}, 'Add ', el('code', {}, 'VITE_MAPILLARY_TOKEN'), ' to .env.local to drill on real sign photos.'),
+          ? el('p', {}, `Photos of actual signs from Mapillary. ${pct(accuracy(stats['Road signs (Mapillary)']))}.`)
+          : el('p', {}, 'Photos of actual signs from Mapillary. Add ', el('code', {}, 'VITE_MAPILLARY_TOKEN'), ' to .env.local to switch this on.'),
         el('label', { class: 'field' }, el('span', {}, 'Continent'), mlyContinent),
-        el('button', { class: 'btn', disabled: !mapillaryToken(), onclick: () => navigate(`#/drill/mly/${encodeURIComponent(mlyContinent.value)}`) }, 'Start'),
+        el('button', { class: 'btn', disabled: !mapillaryToken(), onclick: () => navigate(`#/drill/mly/${encodeURIComponent(mlyContinent.value)}`) }, 'Start sign drill'),
       ),
     ),
-    el('h2', { style: 'margin-top:2.5rem' }, 'Clue categories'),
-    el('p', { class: 'muted' }, 'Your decks grow from "Save clue" in games and the sandbox. Quiz accuracy: ', pct(accuracy(stats['Country quiz']))),
-    el('div', { class: 'cat-list' }, ...CATEGORIES.map(categoryCard)),
-    el('div', { class: 'row', style: 'margin-top:1.5rem' },
-      el('button', { class: 'btn btn-small', onclick: exportClues }, 'Export my clues'),
+    el('h2', { style: 'margin-top:2.75rem' }, 'Your notebook'),
+    el('p', { class: 'muted' }, 'One page per kind of clue. Pages fill up when you press Save clue during a game or in the sandbox.'),
+    el('div', { class: 'notebook' }, ...CATEGORIES.map(categoryCard)),
+    el('div', { class: 'row', style: 'margin-top:1.75rem' },
+      el('button', { class: 'btn btn-small', onclick: exportClues }, 'Export clues'),
       el('button', { class: 'btn btn-small', onclick: () => fileInput.click() }, 'Import clues'),
       fileInput,
     ),

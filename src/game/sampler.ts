@@ -16,7 +16,7 @@ export type CountryOf = (p: LatLng) => string | null;
 
 export class NoCoverageError extends Error {
   constructor() {
-    super('Could not find Street View coverage. Try again or pick another region.');
+    super("Couldn't find a road with Street View there after 30 tries. Try again, or pick a bigger region.");
     this.name = 'NoCoverageError';
   }
 }

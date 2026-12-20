@@ -29,7 +29,7 @@ class Game {
   constructor(private stage: HTMLElement, private settings: Settings) {}
 
   start(): void {
-    this.stage.replaceChildren(loadingOverlay('Loading maps…'));
+    this.stage.replaceChildren(loadingOverlay('Unfolding the map…'));
     getContext().then(
       (ctx) => { this.ctx = ctx; this.playRound(); },
       (err) => this.alive && this.stage.replaceChildren(errorOverlay(err, () => this.start())),
@@ -50,7 +50,7 @@ class Game {
   private async playRound(): Promise<void> {
     if (!this.alive) return;
     const n = this.results.length + 1;
-    this.stage.replaceChildren(loadingOverlay(`Finding round ${n} in ${regionLabel(this.settings.region)}…`));
+    this.stage.replaceChildren(loadingOverlay(n === 1 ? `Driving somewhere in ${regionLabel(this.settings.region) === 'World' ? 'the world' : regionLabel(this.settings.region)}…` : `Driving to round ${n}…`));
     let loc: Location;
     try {
       loc = await (this.upcoming ?? this.fetchLocation());
@@ -63,15 +63,15 @@ class Game {
     if (!this.alive) return;
 
     const panoEl = el('div', { class: 'pano' });
-    const timerChip = el('span', { class: 'chip' }, '0:00');
+    const timerChip = el('span', { class: 'plate', role: 'timer' }, '0:00');
     const total = this.results.reduce((s, r) => s + r.score, 0);
     const guess = createGuessMap(this.ctx.maps, () => submit());
     this.stage.replaceChildren(
       panoEl,
       el('div', { class: 'hud' },
-        el('span', { class: 'chip' }, el('a', { href: '#/', title: 'Quit to home' }, '✕')),
-        el('span', { class: 'chip' }, `Round ${n} / ${ROUNDS_PER_GAME}`),
-        el('span', { class: 'chip' }, `${total.toLocaleString()} pts`),
+        el('a', { class: 'plate', href: '#/', title: 'Leave this game' }, '✕'),
+        el('span', { class: 'plate green' }, el('small', {}, 'Round'), `${n} of ${ROUNDS_PER_GAME}`),
+        el('span', { class: 'plate' }, total.toLocaleString(), el('small', {}, 'pts')),
         timerChip,
       ),
       guess.el,
@@ -97,7 +97,8 @@ class Game {
       if (limit) {
         const left = limit - t;
         timerChip.textContent = formatTime(Math.ceil(left));
-        timerChip.classList.toggle('warn', left <= 10);
+        timerChip.classList.toggle('warn', left <= 30 && left > 10);
+        timerChip.classList.toggle('stop', left <= 10);
         if (left <= 0) submit();
       } else {
         timerChip.textContent = formatTime(t);
