@@ -2,6 +2,7 @@ import './style.css';
 import { onAuthFailure } from './maps/google';
 import { el } from './ui/dom';
 import { homeView } from './ui/home';
+import { playView } from './ui/play';
 import { addRoute, startRouter } from './ui/router';
 import { shell } from './ui/shell';
 
@@ -12,7 +13,7 @@ onAuthFailure(() => {
 });
 
 addRoute(/^\/$/, homeView);
-addRoute(/^\/play$/, (root) => { shell(root, el('p', {}, 'Play mode is coming.')); });
+addRoute(/^\/play$/, playView);
 addRoute(/^\/train$/, (root) => { shell(root, el('p', {}, 'Training is coming.')); });
 addRoute(/^\/stats$/, (root) => { shell(root, el('p', {}, 'Stats are coming.')); });
 
